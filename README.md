@@ -1,114 +1,56 @@
-🩺 Chest X-Ray Classification using ANN (Artificial Neural Network)
-This project aims to classify chest X-ray images into three categories: Covid, Normal, and Viral Pneumonia using a simple Artificial Neural Network (ANN) built with PyTorch.
+# Chest X-ray Classifier
 
-📂 Dataset
-The dataset is split into:
+Sorts chest X-rays into three groups: Covid, Normal and Viral Pneumonia. It starts from a small network written in a notebook and adds a CNN with a cleaner way of measuring results.
 
-train/ : Contains training images for all three classes.
+[![CI](https://github.com/Swetanshu575/Chest_X-Ray/actions/workflows/ci.yml/badge.svg)](https://github.com/Swetanshu575/Chest_X-Ray/actions/workflows/ci.yml)
 
-test/ : Contains images for evaluation.
+> A learning project on a very small dataset. It must not be used for diagnosis.
 
-Each class is stored in its own sub-directory:
+## Results so far
 
-css
-Copy
-Edit
+From [`notebooks/chest_xray_ann.ipynb`](notebooks/chest_xray_ann.ipynb): a network with one hidden layer of 64 units, trained for 10 epochs on 251 images.
+
+| Epoch 10 | Accuracy |
+| --- | --- |
+| Training | 94% |
+| Validation (50 images) | 88% |
+
+Read these with care. With 50 validation images, one image is worth 2 points, and those images were taken from the test folder. `train.py` fixes this by taking validation images from the training folder and using the test images once. It has not been run on the full dataset yet, so there is no CNN score here.
+
+## Run it
+
+```bash
+git clone https://github.com/Swetanshu575/Chest_X-Ray.git
+cd Chest_X-Ray
+pip install -r requirements.txt
+python train.py --data "Xray dataset" --model cnn --epochs 15
+```
+
+The dataset is not included. Arrange it like this:
+
+```text
 Xray dataset/
 ├── train/
 │   ├── Covid/
 │   ├── Normal/
 │   └── Viral Pneumonia/
 └── test/
-    ├── Covid/
-    ├── Normal/
-    └── Viral Pneumonia/
-🧠 Model Architecture
-A basic Feedforward Neural Network (ANN) is used:
+    └── (the same three folders)
+```
 
-Input Layer: Flattens image of size (120x120x3)
+Use `--model ann` for the notebook's network. The script prints test accuracy, recall for each class and a confusion matrix, then saves the best model as `model.pt`.
 
-Hidden Layer: 64 neurons, ReLU activation
+## Files
 
-Output Layer: 3 classes (Covid, Normal, Viral Pneumonia)
+| File | Purpose |
+| --- | --- |
+| `train.py` | Training and evaluation |
+| `notebooks/chest_xray_ann.ipynb` | The first version, with its output |
+| `notebooks/customer_churn_ann.ipynb` | A separate exercise on bank customer churn |
+| `tests/` | Tests on generated images |
 
-📦 Dependencies
-Install the required packages using:
+The churn network reached 79.7% validation accuracy, and its accuracy stopped changing after the first epochs. That pattern suggests it learned to predict the larger class every time, so it is kept as an exercise and not as a result.
 
-bash
-Copy
-Edit
-pip install torch torchvision matplotlib
-Note: The model runs on Google Colab and mounts Google Drive to access the dataset.
+## Licence
 
-🧪 Data Preprocessing
-Images are transformed with:
-
-Resizing to 120x120
-
-Random horizontal flip for data augmentation
-
-Normalization with pre-defined mean & std values
-
-🧪 Training
-Loss Function: CrossEntropyLoss
-
-Optimizer: SGD with learning rate 0.001
-
-Epochs: 10
-
-Training/Validation split used from test set for performance monitoring
-
-📈 Results
-After training for 10 epochs, the model reached:
-
-Training Accuracy: ~95%
-
-Validation Accuracy: ~90%
-
-Performance curves:
-
-Accuracy vs Epochs
-
-Loss vs Epochs
-
-🧠 Inference
-To make predictions on new images:
-
-python
-Copy
-Edit
-def predict_img(img, model):
-    x = img.unsqueeze(0)
-    y = model(x)
-    pred = torch.argmax(y, dim=1)
-    return train_data.classes[pred]
-📸 Example Output
-bash
-Copy
-Edit
-Actual Label: Normal 
-Predicted Label: Normal
-The model correctly predicted the class of a test image.
-
-📁 Directory Structure (in Google Colab)
-python
-Copy
-Edit
-drive.mount("/content/drive")
-
-data_path_train = "/content/drive/MyDrive/Xray dataset/train"
-data_path_test  = "/content/drive/MyDrive/Xray dataset/test"
-📊 Visualizations
-Helper function to visualize batches of images from the dataloader using matplotlib and torchvision.utils.make_grid.
-
-✅ Future Improvements
-Use a CNN instead of ANN for better feature extraction
-
-Apply Transfer Learning (e.g., ResNet, EfficientNet)
-
-Add more data augmentations
-
-Hyperparameter tuning
-
-🙌 Acknowledgement
-Built by Swetanshu using PyTorch and Google Colab 🚀
+[MIT](LICENSE)
